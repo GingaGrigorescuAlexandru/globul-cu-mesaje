@@ -1,6 +1,8 @@
 # Globul cu mesaje
 
-Un glob de cristal 3D așezat într-un laborator medical futurist. Îl freci cu mouse-ul sau cu degetul, iar când se „încarcă” eliberează un mesaj de la unul dintre oamenii dragi ai lui Ciocan.
+Un glob de cristal 3D așezat într-un laborator medical futurist. Îl freci cu mouse-ul sau cu degetul, iar când se „încarcă” eliberează un **mesaj video** de la unul dintre oamenii dragi ai lui Ciocan, pentru ziua lui.
+
+- **Link public (fără cont):** https://gingagrigorescualexandru.github.io/globul-cu-mesaje/
 
 - **Link public (artifact):** https://claude.ai/artifact/VxUvBKeYBmaHuqmsZ49VMx
 - **Fișierul sursă:** `lab.html`, un singur fișier de aproximativ 60 KB
@@ -18,27 +20,40 @@ Un glob de cristal 3D așezat într-un laborator medical futurist. Îl freci cu 
 
 ---
 
-## 2. Cum schimbi mesajele
+## 2. Cum schimbi mesajele (videourile)
 
-La începutul scriptului din `lab.html` sunt trei lucruri de editat:
+Fiecare mesaj este un video. Videourile stau în folderul `videos/`, lângă `lab.html`. La începutul scriptului din `lab.html` este lista:
 
 ```js
-const DESTINATAR = "Ciocan";          // numele din titlu și de pe ecrane
+const DESTINATAR = "Ciocan";
 
 const MESAJE = [
-  { de:"Familia", rol:"acasă", text:"..." },
-  { de:"Colegii de la catedră", rol:"catedra", text:"..." },
-  // adaugi oricâte rânduri vrei, în ordinea în care vrei să apară
+  { de:"Familia", rol:"acasă", video:"videos/familia.mp4", poster:"videos/familia.jpg", text:"" },
+  // câte un rând pentru fiecare video, în ordinea în care vrei să apară
 ];
 
-const FINAL = { de:"Toți oamenii tăi dragi", rol:"împreună", text:"..." };
+const FINAL = { de:"Toți oamenii tăi dragi", rol:"împreună", video:"videos/final.mp4", poster:"videos/final.jpg", text:"La mulți ani, cu tot dragul!" };
 ```
 
-- `de` este cine trimite (nume sau grup) și apare mare pe card.
-- `rol` este rândul mic de sub nume (relația).
-- `text` este mesajul.
+- `de` este cine trimite și apare mare pe card.
+- `rol` este rândul mic de lângă nume (relația).
+- `video` este fișierul video din `videos/`.
+- `poster` (opțional) este imaginea afișată până pornește videoul.
+- `text` (opțional) este un rând scurt sub video. Lasă `""` dacă nu vrei.
 
-> ⚠️ Mesajele de acum sunt **exemple inventate**. Trebuie înlocuite cu cele reale înainte să trimiți link-ul.
+> ⚠️ Videourile din `videos/` sunt acum **videouri demonstrative** generate automat (un fundal colorat cu numele și o numărătoare inversă). Trebuie înlocuite cu cele reale.
+
+**Despre videourile reale:**
+- Merg atât verticale (filmate cu telefonul), cât și orizontale. Cardul se adaptează singur.
+- Cel mai sigur format este **MP4 (H.264 + AAC)**, care merge și pe iPhone. Videourile de pe telefon sunt de obicei mari, așa că trebuie micșorate înainte (de exemplu la 720p, cam 1–3 MB pe minut). Cu ffmpeg:
+  ```
+  ffmpeg -i original.mov -vf "scale='min(1280,iw)':-2" -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart videos/nume.mp4
+  ```
+- Posterul se scoate din video, de exemplu cadrul de la secunda 1:
+  ```
+  ffmpeg -ss 1 -i videos/nume.mp4 -frames:v 1 -vf "scale=iw/2:-2" videos/nume.jpg
+  ```
+- GitHub acceptă fișiere de maximum 100 MB, dar pentru încărcare rapidă pe telefon e bine ca fiecare video să aibă sub ~15 MB.
 
 Numărătoarea („Mesaje eliberate: 3 / 9”) se calculează singură din câte mesaje sunt în listă.
 
@@ -46,7 +61,9 @@ Numărătoarea („Mesaje eliberate: 3 / 9”) se calculează singură din câte
 
 ## 3. Cum se actualizează link-ul
 
-Link-ul de artifact **rămâne mereu același**. Când `lab.html` se modifică, se publică din nou la aceeași adresă, iar toți cei care au link-ul văd ultima versiune.
+Pagina publică stă pe **GitHub Pages**, în repository-ul `GingaGrigorescuAlexandru/globul-cu-mesaje` (folderul local `../globul-cu-mesaje/`). Acolo `index.html` este o copie a lui `lab.html`, iar folderul `videos/` e copiat alături. Ca să actualizezi: copiezi fișierele, faci `git commit` și `git push`. Site-ul se actualizează în aproximativ un minut, la același link.
+
+Mai există și o copie ca artifact Claude (vizibilă doar în organizație), tot la un link fix. Când `lab.html` se modifică, se publică din nou la aceeași adresă, iar toți cei care au link-ul văd ultima versiune.
 
 - **Ca să-l dai altora:** deschide link-ul → butonul **Share** → alegi cine are acces. Până nu-l partajezi, doar tu îl poți deschide.
 - **Copia publicată** este `lab.html` fără tag-urile `<!DOCTYPE>`, `<html>`, `<head>` și `<body>`, pe care platforma le adaugă singură. Conținutul e identic.
@@ -85,9 +102,16 @@ Nu există imagini, modele 3D sau fișiere audio. **Totul e generat din cod.** D
 - Pagina calculează unde se află globul pe ecran și cât de mare apare.
 - Fiecare mișcare peste glob adaugă energie proporțional cu distanța parcursă. Cam 26 de „raze” de glob de frecat umplu bara.
 - Direcția în care freci rotește interiorul globului. Unde atingi apare o pată de lumină și ies scântei.
-- Din glob scapă cuvinte din mesajul care urmează, ca un teaser.
+- Din glob scapă cuvinte (numele celui care trimite, „mesaj”, „drag” etc.), ca un teaser.
+- Videoul următor începe să se încarce în fundal încă de când începi să freci, ca să pornească imediat la eliberare.
 - Dacă te oprești din frecat, energia scade încet.
-- La 100% urmează explozia: undă de șoc, inel pe podea, 160 de scântei, sunet, vibrație pe telefon. Apoi cardul cu mesajul zboară din poziția globului spre centrul ecranului și textul se scrie literă cu literă.
+- La 100% urmează explozia: undă de șoc, inel pe podea, 160 de scântei, sunet, vibrație pe telefon. Apoi cardul video zboară din poziția globului spre centrul ecranului și videoul pornește singur.
+
+### Playerul video
+- Videoul pornește automat cu sunet. Dacă browserul blochează sunetul (se întâmplă mai ales pe iPhone), pornește fără sunet și apare butonul **„🔇 Atinge pentru sunet”**.
+- Atingerea videoului îl pune pe pauză sau îl pornește. Bara de jos arată progresul și se poate atinge ca să sari la alt moment.
+- Butoane: **ecran complet** (⛶), **Revezi** și **Închide**. Tasta Escape închide cardul, iar Space pune pe pauză.
+- Cât rulează videoul, efectele sonore ale laboratorului tac, titlul și bara de jos se estompează, iar scena 3D se randează mai rar, ca videoul să meargă fluid.
 
 ### Sunetul
 Generat direct în browser cu Web Audio, fără fișiere:
@@ -131,6 +155,6 @@ Pagina a fost deschisă automat într-un Chrome fără ecran (Playwright), la m�
 
 ## 7. Idei pentru mai departe
 
-- Poze sau înregistrări vocale la unele mesaje.
+- Subtitrări pentru videouri, pentru cine le vede fără sunet.
 - O fotografie reală de laborator ca fundal, cu globul 3D peste ea.
-- Mesaj final adaptat ocaziei (zi de naștere, pensionare etc.).
+- Un montaj final cu toate videourile, după ultimul mesaj.
