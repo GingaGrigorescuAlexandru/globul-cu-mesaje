@@ -28,11 +28,12 @@ Fiecare mesaj este un video. Videourile stau în folderul `videos/`, lângă `la
 const DESTINATAR = "Ciocan";
 
 const MESAJE = [
-  { de:"Familia", rol:"acasă", video:"videos/familia.mp4", poster:"videos/familia.jpg", text:"" },
-  // câte un rând pentru fiecare video, în ordinea în care vrei să apară
+  { de:"Mesajul 1", rol:"", video:"videos/01.mp4", poster:"videos/01.jpg", text:"" },
+  // ... câte un rând pentru fiecare video, în ordinea în care ies din glob
 ];
 
-const FINAL = { de:"Toți oamenii tăi dragi", rol:"împreună", video:"videos/final.mp4", poster:"videos/final.jpg", text:"La mulți ani, cu tot dragul!" };
+// null = ultimul video din listă devine mesajul final (cardul auriu)
+const FINAL = null;
 ```
 
 - `de` este cine trimite și apare mare pe card.
@@ -41,7 +42,7 @@ const FINAL = { de:"Toți oamenii tăi dragi", rol:"împreună", video:"videos/f
 - `poster` (opțional) este imaginea afișată până pornește videoul.
 - `text` (opțional) este un rând scurt sub video. Lasă `""` dacă nu vrei.
 
-> ⚠️ Videourile din `videos/` sunt acum **videouri demonstrative** generate automat (un fundal colorat cu numele și o numărătoare inversă). Trebuie înlocuite cu cele reale.
+> În `videos/` sunt cele **11 videouri reale** primite pe WhatsApp pe 5 decembrie 2026, numerotate `01`–`11` în ordinea primirii. Ultimul (`11`) este mesajul final. Numele celor care vorbesc nu sunt încă trecute: deocamdată apar ca „Mesajul 1”, „Mesajul 2” etc.
 
 **Despre videourile reale:**
 - Merg atât verticale (filmate cu telefonul), cât și orizontale. Cardul se adaptează singur.
