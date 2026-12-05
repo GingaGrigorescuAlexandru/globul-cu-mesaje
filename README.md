@@ -42,7 +42,7 @@ const FINAL = null;
 - `poster` (opțional) este imaginea afișată până pornește videoul.
 - `text` (opțional) este un rând scurt sub video. Lasă `""` dacă nu vrei.
 
-> În `videos/` sunt cele **11 videouri reale** primite pe WhatsApp pe 5 decembrie 2026, numerotate `01`–`11` în ordinea primirii. Ultimul (`11`) este mesajul final. Numele celor care vorbesc nu sunt încă trecute: deocamdată apar ca „Mesajul 1”, „Mesajul 2” etc.
+> În `videos/` sunt cele **13 videouri reale** primite pe WhatsApp pe 5 decembrie 2026, numerotate `01`–`13` în ordinea primirii. Ultimul (`13`) este mesajul final. Numele celor care vorbesc nu sunt încă trecute: deocamdată apar ca „Mesajul 1”, „Mesajul 2” etc.
 
 **Despre videourile reale:**
 - Merg atât verticale (filmate cu telefonul), cât și orizontale. Cardul se adaptează singur.
