@@ -149,21 +149,27 @@
    video  = fișierul video, pus în folderul videos/ (de preferat .mp4)
    poster = (opțional) o imagine afișată până pornește videoul
    text   = (opțional) un rând scurt afișat sub video; lasă "" dacă nu vrei
+   Ordinea din listă este ordinea în care ies videourile din glob.
    ===================================================================== */
 const DESTINATAR = "Ciocan";
 const MESAJE = [
-  { de:"Familia",               rol:"acasă",                    video:"videos/familia.mp4",     poster:"videos/familia.jpg",     text:"" },
-  { de:"Colegii de la catedră", rol:"catedra",                  video:"videos/colegii.mp4",     poster:"videos/colegii.jpg",     text:"Un rând scurt, opțional, poate apărea sub video." },
-  { de:"Doctoranzii",           rol:"laboratorul de cercetare", video:"videos/doctoranzii.mp4", poster:"videos/doctoranzii.jpg", text:"" },
-  { de:"Studenții",             rol:"amfiteatrul",              video:"videos/studentii.mp4",   poster:"videos/studentii.jpg",   text:"" },
-  { de:"Echipa clinicii",       rol:"clinica",                  video:"videos/clinica.mp4",     poster:"videos/clinica.jpg",     text:"" },
-  { de:"Prietenii vechi",       rol:"de-o viață",               video:"videos/prietenii.mp4",   poster:"videos/prietenii.jpg",   text:"" },
-  { de:"Tehnicienii dentari",   rol:"laboratorul",              video:"videos/tehnicienii.mp4", poster:"videos/tehnicienii.jpg", text:"" },
-  { de:"Pacienții",             rol:"fotoliul 3",               video:"videos/pacientii.mp4",   poster:"videos/pacientii.jpg",   text:"" },
+  { de:"Mesajul 1", rol:"", video:"videos/01.mp4", poster:"videos/01.jpg", text:"" },
+  { de:"Mesajul 2", rol:"", video:"videos/02.mp4", poster:"videos/02.jpg", text:"" },
+  { de:"Mesajul 3", rol:"", video:"videos/03.mp4", poster:"videos/03.jpg", text:"" },
+  { de:"Mesajul 4", rol:"", video:"videos/04.mp4", poster:"videos/04.jpg", text:"" },
+  { de:"Mesajul 5", rol:"", video:"videos/05.mp4", poster:"videos/05.jpg", text:"" },
+  { de:"Mesajul 6", rol:"", video:"videos/06.mp4", poster:"videos/06.jpg", text:"" },
+  { de:"Mesajul 7", rol:"", video:"videos/07.mp4", poster:"videos/07.jpg", text:"" },
+  { de:"Mesajul 8", rol:"", video:"videos/08.mp4", poster:"videos/08.jpg", text:"" },
+  { de:"Mesajul 9", rol:"", video:"videos/09.mp4", poster:"videos/09.jpg", text:"" },
+  { de:"Mesajul 10", rol:"", video:"videos/10.mp4", poster:"videos/10.jpg", text:"" },
+  { de:"Mesajul 11", rol:"", video:"videos/11.mp4", poster:"videos/11.jpg", text:"" },
 ];
-const FINAL = { de:"Toți oamenii tăi dragi", rol:"împreună", video:"videos/final.mp4", poster:"videos/final.jpg", text:"La mulți ani, cu tot dragul!" };
+// Mesajul final (cardul auriu). null = ultimul video din listă devine mesajul final.
+const FINAL = null;
 
 /* ===================================================================== */
+const LISTA = FINAL ? [...MESAJE, FINAL] : MESAJE;
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -458,7 +464,7 @@ function frame(g,w,h,title){
 }
 function ecg(ph){ ph=((ph%1)+1)%1; return .12*Math.exp(-(((ph-.18)/.03)**2)) - .15*Math.exp(-(((ph-.36)/.008)**2)) + Math.exp(-(((ph-.39)/.011)**2))
   - .25*Math.exp(-(((ph-.42)/.01)**2)) + .25*Math.exp(-(((ph-.62)/.05)**2)); }
-const S={ energy:0, released:0, total:MESAJE.length+1, state:'idle' };
+const S={ energy:0, released:0, total:LISTA.length, state:'idle' };
 
 const vitals=makeScreen((g,w,h,t)=>{
   frame(g,w,h,'MONITOR · SUBIECT: '+DESTINATAR.toUpperCase());
@@ -733,11 +739,12 @@ addEventListener('keydown',e=>{
   else if(e.key===' ' && e.target===document.body){ e.preventDefault(); ui.vid.paused?playVideo(true):ui.vid.pause(); }
 });
 
-function nextMessage(){ return mi<MESAJE.length ? MESAJE[mi] : FINAL; }
+function nextMessage(){ return LISTA[mi]; }
+const isFinal=m=>m===LISTA[LISTA.length-1];
 function leakWord(){
   const m=nextMessage(); const pool=((m.text||'').match(/[\p{L}’'-]{4,}/gu)||[]).concat([m.de, m.de, 'mesaj', 'video', 'drag', '❤', 'amintire', DESTINATAR]);
   const w=pool[Math.floor(Math.random()*pool.length)];
-  const el=document.createElement('span'); el.className='word'+(m===FINAL?' gold':''); el.textContent=w; ui.words.appendChild(el);
+  const el=document.createElement('span'); el.className='word'+(isFinal(m)?' gold':''); el.textContent=w; ui.words.appendChild(el);
   const a=Math.random()*Math.PI*2, r0=gScreen.r*(.15+Math.random()*.4), r1=gScreen.r*(1.25+Math.random()*.7);
   const x0=gScreen.x+Math.cos(a)*r0, y0=gScreen.y+Math.sin(a)*r0, x1=gScreen.x+Math.cos(a)*r1, y1=gScreen.y+Math.sin(a)*r1-30;
   const rot=(Math.random()-.5)*20;
@@ -751,7 +758,7 @@ function leakWord(){
 
 function release(){
   locked=true; energy=1; flash=1; burstT=0; S.state='release';
-  const final=mi>=MESAJE.length;
+  const final=mi>=LISTA.length-1;
   sfxBurst(final);
   shock.visible=true;
   const center=globe.position;
@@ -909,7 +916,7 @@ function loop(){
   flash*=Math.exp(-dt*2.2);
   if(!locked && !cardOpen) S.state=energy>.01?'charging':'idle';
   S.energy=energy;
-  const finalNext=mi>=MESAJE.length;
+  const finalNext=mi>=LISTA.length-1;
   goldMix+=((finalNext||ui.card.classList.contains('final')&&cardOpen?1:0)-goldMix)*Math.min(1,dt*2);
 
   // camera
